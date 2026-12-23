@@ -288,16 +288,22 @@ object GlbLoader {
         }
 
         fun readFloats(accIdx: Int, numComponents: Int): FloatArray {
-            val acc = accessors.getJSONObject(accIdx)
+            val acc = accessors!!.getJSONObject(accIdx)
             val count = acc.getInt("count")
             val bvIdx = acc.getInt("bufferView")
             val accOff = acc.optInt("byteOffset", 0)
             val start = bvOffset(bvIdx) + accOff
             val stride = bvStride(bvIdx).let { if (it == 0) numComponents * 4 else it }
             val out = FloatArray(count * numComponents)
-            val bb = ByteBuffer.wrap(bytes, binStart, binLen).order(ByteOrder.LITTLE_ENDIAN)
+            // ByteBuffer.wrap(bytes, off, len).getFloat(idx) still indexes from 0, NOT off!
+            // Always index from the start of the full backing array using absolute `start`.
+            val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            val binEnd = binStart + binLen
             for (i in 0 until count) {
-                val base = start - binStart + i * stride
+                val base = start + i * stride
+                check(base >= binStart && base + numComponents * 4 <= binEnd) {
+                    "GLB float read out of BIN bounds in $assetPath: base=$base, bin=[$binStart,$binEnd)"
+                }
                 for (c in 0 until numComponents) {
                     out[i * numComponents + c] = bb.getFloat(base + c * 4)
                 }

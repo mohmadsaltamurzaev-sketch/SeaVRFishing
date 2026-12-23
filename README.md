@@ -7,8 +7,8 @@ Android VR-игра рыбалка для **Google Cardboard** с **прогре
 **[⬇️ Скачать SeaVRFishing-release.apk (37 МБ)](https://github.com/mohmadsaltamurzaev-sketch/SeaVRFishing/raw/main/SeaVRFishing-release.apk)**
 
 - **Требования:** Android 8.0+ (`minSdk 26`), OpenGL ES 3.0, `arm64-v8a` / `armeabi-v7a`
-- **Пакет:** `com.seavrfishing.cardboard` (`v1.0.0`, подпись APK Signature Scheme v2)
-- **SHA-256:** `ed15f3e3ee6505c81a856c587313ba44236c0a5319412ed848ea8b75ef553794`
+- **Пакет:** `com.seavrfishing.cardboard` (`v1.0.1`, подпись APK Signature Scheme v2)
+- **SHA-256:** `7284261c071ec7b5eb9db56c36b281beb0f7d58e0f8e1c24628de0ab9c7c47dd`
 - **Работает 100% офлайн** — все 13 `.glb` моделей и нейросеть `hand_landmarker.task` вшиты внутри APK.
 
 ---

@@ -28,6 +28,7 @@ class HeadTracker(private val context: Context) : SensorEventListener {
     private val lock = Any()
 
     @Volatile var hasSensor = false
+    private var hasAutoCentered = false
     private var yawOffsetRad = 0f
     private var touchYawRad = 0f
     private var touchPitchRad = -0.10f // gently looking out over the sea!
@@ -81,20 +82,27 @@ class HeadTracker(private val context: Context) : SensorEventListener {
         synchronized(lock) {
             SensorManager.getRotationMatrixFromVector(rawRotMat, event.values)
             when (rot) {
+                // Upright Cardboard goggles looking out through rear camera (-Z_dev -> horizon!)
                 Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(
-                    rawRotMat, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, remappedMat
+                    rawRotMat, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_MINUS_Z, remappedMat
                 )
                 Surface.ROTATION_270 -> SensorManager.remapCoordinateSystem(
-                    rawRotMat, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, remappedMat
+                    rawRotMat, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_Z, remappedMat
                 )
-                else -> System.arraycopy(rawRotMat, 0, remappedMat, 0, 16)
+                else -> SensorManager.remapCoordinateSystem(
+                    rawRotMat, SensorManager.AXIS_X, SensorManager.AXIS_MINUS_Z, remappedMat
+                )
             }
             val orientation = FloatArray(3)
             SensorManager.getOrientation(remappedMat, orientation)
-            currentYaw = orientation[0]
-            // Convert landscape phone upright pitch cleanly
-            val rawPitch = orientation[1]
-            val rawRoll = orientation[2]
+            val rawYaw = -orientation[0]
+            val rawPitch = -orientation[1]
+            val rawRoll = -orientation[2]
+
+            if (!hasAutoCentered) {
+                yawOffsetRad = rawYaw
+                hasAutoCentered = true
+            }
 
             val now = event.timestamp
             if (lastNs > 0L) {
@@ -103,6 +111,7 @@ class HeadTracker(private val context: Context) : SensorEventListener {
             }
             lastPitch = rawPitch
             lastNs = now
+            currentYaw = rawYaw
             currentPitch = rawPitch
             currentRoll = rawRoll
         }
@@ -117,8 +126,8 @@ class HeadTracker(private val context: Context) : SensorEventListener {
             return if (hasSensor) {
                 floatArrayOf(
                     (currentYaw - yawOffsetRad) + touchYawRad,
-                    Math3D.clamp(currentPitch + touchPitchRad * 0.5f, -1.2f, 1.2f),
-                    Math3D.clamp(currentRoll * 0.4f, -0.5f, 0.5f)
+                    Math3D.clamp(currentPitch, -1.2f, 1.2f),
+                    Math3D.clamp(currentRoll, -0.8f, 0.8f)
                 )
             } else {
                 floatArrayOf(touchYawRad, touchPitchRad, 0f)

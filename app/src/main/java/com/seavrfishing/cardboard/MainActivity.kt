@@ -103,7 +103,7 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             ).apply {
-                bottomMargin = dp(12)
+                bottomMargin = dp(4)
             }
         )
 
@@ -125,11 +125,11 @@ class MainActivity : AppCompatActivity() {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            setPadding(dp(6), dp(3), dp(6), dp(3))
             background = GradientDrawable().apply {
-                setColor(Color.argb(140, 8, 22, 34))
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), Color.argb(120, 94, 231, 223))
+                setColor(Color.argb(180, 6, 18, 28))
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.argb(145, 94, 231, 223))
             }
         }
 
@@ -137,23 +137,24 @@ class MainActivity : AppCompatActivity() {
             this.text = text
             isAllCaps = false
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setPadding(dp(12), dp(4), dp(12), dp(4))
-            minHeight = dp(32)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+            setPadding(dp(10), dp(2), dp(10), dp(2))
+            minHeight = dp(26)
+            minimumHeight = dp(26)
             minWidth = 0
+            minimumWidth = 0
             background = GradientDrawable().apply {
-                setColor(Color.argb(180, 18, 58, 78))
-                cornerRadius = dp(16).toFloat()
+                setColor(Color.argb(200, 18, 62, 84))
+                cornerRadius = dp(13).toFloat()
             }
             setOnClickListener { onClick() }
         }
 
-        val sp = { dp(6) }
+        val sp = { dp(5) }
         modeBtn = makeBtn("VR Карборд") {
             renderer.cardboardStereo = !renderer.cardboardStereo
             modeBtn.text = if (renderer.cardboardStereo) "VR Карборд" else "Моно 3D"
-            // Slightly dim controls in goggles mode so they don't distract
-            controlsBar.alpha = if (renderer.cardboardStereo) 0.35f else 0.92f
+            controlsBar.alpha = if (renderer.cardboardStereo) 0.52f else 0.94f
         }
         val recenterBtn = makeBtn("Центр") { headTracker.recenter() }
         val skyBtn = makeBtn("Закат/День") { game.cycleTimeOfDay() }
@@ -168,7 +169,7 @@ class MainActivity : AppCompatActivity() {
         bar.addView(skyBtn)
         bar.addView(View(this), LinearLayout.LayoutParams(sp(), 1))
         bar.addView(castBtn)
-        bar.alpha = 0.35f
+        bar.alpha = 0.52f
         return bar
     }
 

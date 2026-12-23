@@ -166,7 +166,8 @@ void main() {
 
     vec4 wp = uModel * vec4(pos, 1.0);
     vWorldPos = wp.xyz;
-    vNormal = normalize(mat3(uModel) * nrm);
+    vec3 mn = mat3(uModel) * nrm;
+    vNormal = length(mn) > 1e-5 ? normalize(mn) : vec3(0.0, 1.0, 0.0);
     vUv = aUv;
     gl_Position = uVP * wp;
 }
@@ -204,8 +205,9 @@ void main() {
     if (uHasTex == 1) {
         albedo *= texture(uTex, vUv).rgb;
     }
-    vec3 N = normalize(vNormal);
-    vec3 V = normalize(uCamPos - vWorldPos);
+    vec3 N = length(vNormal) > 1e-5 ? normalize(vNormal) : vec3(0.0, 1.0, 0.0);
+    vec3 toCam = uCamPos - vWorldPos;
+    vec3 V = length(toCam) > 1e-5 ? normalize(toCam) : vec3(0.0, 0.0, 1.0);
     if (!gl_FrontFacing) N = -N;
 
     vec3 L = normalize(uSunDir);
@@ -233,7 +235,7 @@ void main() {
     vec3 toLantern = uLanternPos - vWorldPos;
     float d2 = dot(toLantern, toLantern);
     float atten = 1.0 / (1.0 + 0.16 * d2);
-    vec3 lDir = normalize(toLantern);
+    vec3 lDir = d2 > 1e-6 ? normalize(toLantern) : vec3(0.0, 1.0, 0.0);
     float lDiff = max(dot(N, lDir), 0.0);
     vec3 lanternLight = vec3(1.0, 0.72, 0.32) * lDiff * atten * 1.65 * albedo;
 

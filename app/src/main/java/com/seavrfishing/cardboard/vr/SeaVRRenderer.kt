@@ -448,12 +448,14 @@ class SeaVRRenderer(
 
         val tod = game.timeOfDay
 
-        // 1. Sky Dome
+        // 1. Sky Dome (disable depth test so xyww skybox always passes behind all geometry!)
+        GLES30.glDisable(GLES30.GL_DEPTH_TEST)
         GLES30.glDepthMask(false)
         skyShader.use(vpMat, tod.sunDir, tod.sunColor, tod.skyZenith, tod.skyHorizon, game.time)
         GLES30.glBindVertexArray(skyVao)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, skyVertCount)
         GLES30.glDepthMask(true)
+        GLES30.glEnable(GLES30.GL_DEPTH_TEST)
 
         // 2. Animated Gerstner Ocean Surface
         oceanShader.use(
